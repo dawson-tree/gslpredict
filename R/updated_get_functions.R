@@ -136,10 +136,10 @@ get_sst_cal <- function(cal_year) {
 #' @importFrom data.table fread
 #'
 #' @export
-get_clean_prcp_cal <- function(year) {
+get_prcp_cal <- function(cal_year) {
 
   url <- paste0("https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/",
-                year,
+                cal_year,
                 ".csv.gz")
 
   old_opts <- options(timeout = 1000)
@@ -214,7 +214,9 @@ get_clean_prcp_cal <- function(year) {
 #' @importFrom data.table fread
 #'
 #' @export
-get_clean_prcp_water <- function(year1, year2) {
+get_prcp_water <- function(water_year) {
+  year1 <- water_year - 1
+  year2 <- water_year
 
   url1 <- paste0("https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/",
                  year1,

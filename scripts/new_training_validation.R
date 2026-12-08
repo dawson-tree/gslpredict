@@ -11,6 +11,13 @@ plag_df <- data.frame(gsl_change_t1 = lagged_data("gsl_change", 1),
                       prcp_t42 = lagged_data("prcp", 42),
                       gsl_change_target = lagged_data("gsl_change", 0))
 
+plag_df <- data.frame(gsl_change_t1 = lagged_data("gsl_change_cal", 1),
+                      prcp_t8 = lagged_data("prcp_cal", 8),
+                      prcp_t11 = lagged_data("prcp_cal", 11),
+                      prcp_t17 = lagged_data("prcp_cal", 17),
+                      prcp_t42 = lagged_data("prcp_cal", 42),
+                      gsl_change_target = lagged_data("gsl_change_cal", 0))
+
 plag_data <- data_split(plag_df)
 
 
