@@ -20,6 +20,7 @@ lagged_data <- function(var,
 
   # ref <-
 
+  # Figure out this part
   var_historic[
     (which(names(gsl_change_historic) == start) - lag):
       (length(gsl_change_historic) - lag)

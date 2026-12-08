@@ -6,9 +6,9 @@
 #' @importFrom dplyr group_by summarize
 #'
 #' @export
-get_gsl_change <- function(year) {
-  start_year <- as.character(year-1)
-  end_year <- as.character(year)
+get_gsl_change_cal <- function(cal_year) {
+  start_year <- as.character(cal_year-1)
+  end_year <- as.character(cal_year)
 
   gsl_elev <- dataRetrieval::read_waterdata_daily(
     monitoring_location_id = "USGS-10010000",
@@ -32,12 +32,59 @@ get_gsl_change <- function(year) {
 
 }
 
+# water_year is the second year in the second set of years
+
+#' @importFrom dataRetrieval read_waterdata_daily
+#' @importFrom dplyr group_by summarize
+#'
+#' @export
+get_gsl_change_water <- function(water_year) {
+
+  start_year <- as.character(water_year-2)
+  mid_year <- as.character(water_year-1)
+  end_year <- as.character(water_year)
+
+  gsl_elev <- dataRetrieval::read_waterdata_daily(
+    monitoring_location_id = "USGS-10010000",
+    time = c(paste0(start_year, "-08-01"),
+             paste0(end_year, "-07-31"))
+  )
+
+  gsl_elev$year_mo <- format(gsl_elev$time, "%Y%m")
+  gsl_elev$year <- format(gsl_elev$time, "%Y") |>
+    as.numeric()
+  gsl_elev$month <- format(gsl_elev$time, "%m") |>
+    as.numeric()
+
+
+  gsl_elev$water_year <- ifelse(gsl_elev$month > 7,
+                                paste0(as.character(gsl_elev$year),
+                                       "/",
+                                       as.character(gsl_elev$year + 1)),
+                                paste0(as.character(gsl_elev$year - 1),
+                                       "/",
+                                       as.character(gsl_elev$year))
+  )
+
+  gsl_elev_year_means <- gsl_elev |>
+    dplyr::group_by(water_year) |>
+    summarize(
+      elev_mean = mean(value, na.rm = TRUE)
+    )
+
+  # Change from the previous water year in annual elevation mean for the south
+  # arm of the Great Salt Lake (Station USGS-10010000)
+
+  gsl_elev_year_means$elev_mean[2] - gsl_elev_year_means$elev_mean[1]
+
+}
+
 
 # library(ncdf4)
 #' @importFrom ncdf4 nc_open ncvar_get nc_close
-get_sst_change <- function(year) {
+get_sst_water <- function(water_year) {
 
-  time_start <- (year - 1857)*12 - 4
+  time_start <- (water_year - 1856)*12 - 4
 
   nc <- ncdf4::nc_open(paste0("https://psl.noaa.gov/thredds/dodsC/Datasets/",
                               "kaplan_sst/sst.mean.anom.nc"))
@@ -45,18 +92,41 @@ get_sst_change <- function(year) {
   sst <- ncdf4::ncvar_get(nc,
                           "sst",
                           start = c(33, 18, time_start),
-                          count = c(10, 2, 24))
+                          count = c(10, 2, 12))
   ncdf4::nc_close(nc)
 
-  sst_geo_means <- apply(sst, MARGIN = 3, FUN = mean)
+  sst_geo_mean <- apply(sst, MARGIN = 3, FUN = mean)
 
-  sst_year_means <- matrix(sst_geo_means,
-                           byrow = FALSE,
-                           nrow = 12) |>
-    apply(MARGIN = 2, FUN = mean)
+  sst_year_mean <- mean(sst_geo_mean)
 
-  sst_year_means[2] - sst_year_means[1]
+  sst_year_mean
+
 }
+
+
+# library(ncdf4)
+#' @importFrom ncdf4 nc_open ncvar_get nc_close
+get_sst_cal <- function(cal_year) {
+
+  time_start <- (cal_year - 1856)*12 + 1
+
+  nc <- ncdf4::nc_open(paste0("https://psl.noaa.gov/thredds/dodsC/Datasets/",
+                              "kaplan_sst/sst.mean.anom.nc"))
+
+  sst <- ncdf4::ncvar_get(nc,
+                          "sst",
+                          start = c(33, 18, time_start),
+                          count = c(10, 2, 12))
+  ncdf4::nc_close(nc)
+
+  sst_geo_mean <- apply(sst, MARGIN = 3, FUN = mean)
+
+  sst_year_mean <- mean(sst_geo_mean)
+
+  sst_year_mean
+
+}
+
 
 
 

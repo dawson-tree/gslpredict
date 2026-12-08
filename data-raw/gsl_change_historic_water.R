@@ -29,11 +29,11 @@ gsl_elev_year_means <- gsl_elev |>
     elev_mean = mean(value, na.rm = TRUE)
   )
 
-gsl_elev_change_historic_water <- vector(mode = "numeric",
+gsl_change_historic_water <- vector(mode = "numeric",
                                   length = nrow(gsl_elev_year_means) - 1)
 
 for (i in 1:(nrow(gsl_elev_year_means) - 1)) {
-  gsl_elev_change_historic_water[i] <- gsl_elev_year_means$elev_mean[i+1] -
+  gsl_change_historic_water[i] <- gsl_elev_year_means$elev_mean[i+1] -
     gsl_elev_year_means$elev_mean[i]
 }
 
@@ -47,7 +47,7 @@ end_water_years <- gsl_water_years[-1]
 gsl_change_water_years <- paste0(as.character(start_water_years),
                            "-",
                            as.character(end_water_years))
-names(gsl_elev_change_historic_water) <- gsl_change_water_years
+names(gsl_change_historic_water) <- gsl_change_water_years
 
 
 
@@ -55,4 +55,4 @@ names(gsl_elev_change_historic_water) <- gsl_change_water_years
 # the Great Salt Lake (Station USGS-10010000) for the calendar years
 # 1900 - 2025
 
-usethis::use_data(gsl_elev_change_historic_water, overwrite = TRUE)
+usethis::use_data(gsl_change_historic_water, overwrite = TRUE)
