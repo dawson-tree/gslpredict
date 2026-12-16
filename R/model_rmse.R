@@ -9,9 +9,9 @@ lagged_data <- function(var,
   } else if (var == "gsl_change_water"){
     var_historic <- gsl_change_historic_water
   } else if (var == "prcp_cal"){
-    var_historic <- clean_prcp_historic_cal
+    var_historic <- prcp_historic_cal
   } else if (var == "prcp_water"){
-    var_historic <- clean_prcp_historic_water
+    var_historic <- prcp_historic_water
   } else if (var == "sst_cal"){
     var_historic <- sst_historic_cal
   } else if (var == "sst_water"){
@@ -86,6 +86,7 @@ predict_arima <- function(arima_model,
   test_pred_y <- tail(all_fitted, length(data$test_y))
   test_pred_y
 }
+
 
 #' @export
 rmse <- function(actual_y,
