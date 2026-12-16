@@ -68,7 +68,7 @@ plan(sequential)
 #   } else {
 #     return(clean_prcp[[i]])
 #   }
-# })
+# })c
 
 clean_prcp_historic_cal <- clean_prcp
 

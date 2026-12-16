@@ -15,7 +15,7 @@ clean_prcp <- future_lapply(prcp_year1s, function(year1) {
 
   result <- tryCatch({
     year2 <- year1 + 1
-    get_clean_prcp_water(year1, year2)
+    get_clean_prcp_water(year1, year2) # Fix this
   }, error = function(e) {
     message(paste("Error in year", year1, "->", e$message))
     return(NA)

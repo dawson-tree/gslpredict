@@ -150,6 +150,12 @@ get_prcp_cal <- function(cal_year) {
 
   year_prcp <- year_record[year_record$V3 == "PRCP",]
 
+  # Quality flag filter
+  year_prcp <- year_prcp[year_prcp$V6 == "",]
+
+  # Not multi-day measurement filter
+  year_prcp <- year_prcp[year_prcp$V5 != "A",]
+
   gsl_bbox <- sf::st_bbox(gsl_watershed) |>
     sf::st_transform(crs = 4326)
   gsl_bbox <- gsl_bbox[c(2,1,4,3)]
@@ -235,6 +241,12 @@ get_prcp_water <- function(water_year) {
   year1_prcp <- year1_record[year1_record$V3 == "PRCP",]
   year2_prcp <- year2_record[year2_record$V3 == "PRCP",]
   prcp <- rbind(year1_prcp, year2_prcp)
+
+  # Quality flag filter
+  prcp <- prcp[prcp$V6 == "",]
+
+  # Not multi-day measurement filter
+  prcp <- prcp[prcp$V5 != "A",]
 
   gsl_bbox <- sf::st_bbox(gsl_watershed) |>
     sf::st_transform(crs = 4326)
