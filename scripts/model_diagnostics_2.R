@@ -21,14 +21,21 @@ gsl_prcp_spec <- spectrum(cbind(train_gsl_change, train_prcp),
 plot(gsl_prcp_spec$coh, type = "l", main = "Precipitation Spectral Coherence")
 abline(v = seq(from = 0, to = 54, by = 2), col = "lightgray", lty = "dashed")
 
+1/gsl_prcp_spec$freq
+t(gsl_prcp_spec$phase)
+
 # 5,5: 9, 27, 37
+# Years: 12, 4, 3
 
 gsl_sst_spec <- spectrum(cbind(train_gsl_change, train_sst),
                          plot = FALSE, spans = c(5,5))
 plot(gsl_sst_spec$coh, type = "l", main = "SST Spectral Coherence")
 abline(v = seq(from = 0, to = 64, by = 2), col = "lightgray", lty = "dashed")
 
+1/gsl_sst_spec$freq
+
 # 5,5: 9, 30, 35, 43
+# Years: 12, 3.6, 3, 2.5
 
 
 
