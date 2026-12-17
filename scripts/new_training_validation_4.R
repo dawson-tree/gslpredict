@@ -1059,4 +1059,148 @@ rmse_df$forecast_rmse[model_no] <- forecast_rmse
 forecast_rmse
 
 
-################## Harmonic Stuff
+################## Harmonic Stuff #######################
+
+full_y <- lagged_data("gsl_change_cal", 0)
+train_y <- full_y[1:65]
+test_y <- full_y[66:83]
+
+# Suppose y is your annual numeric vector of length n, starting in start_year
+make_harmonics <- function(t_index, period = 12, K = 1) {
+  cols <- list()
+  for (k in seq_len(K)) {
+    ang <- 2 * pi * k * t_index / period
+    cols[[paste0("cos_", k, "_", period)]] <- cos(ang)
+    cols[[paste0("sin_", k, "_", period)]] <- sin(ang)
+  }
+  do.call(cbind, cols)
+}
+
+n <- length(train_y)
+t_idx <- seq_len(n)
+full_n <- length(full_y)
+full_idx <- seq_len(full_n)
+x_harm_train <- make_harmonics(t_idx, period = 12, K = 1)
+x_harm_full  <- make_harmonics(full_idx,  period = 12, K = 1)
+
+###### Basic harmonics model
+
+model_no <- model_no + 1
+row.names(rmse_df)[model_no] <- "Harmonics AR1 MA1"
+
+arma_harm <- Arima(
+  train_y,
+  order = c(1, 0, 1),
+  xreg = x_harm_train,
+  include.mean = TRUE
+)
+
+summary(arma_harm)
+train_rmse <- accuracy(arma_harm)[,'RMSE']
+rmse_df$train_rmse[model_no] <- train_rmse
+train_rmse
+
+
+validation_filter <- Arima(full_y,
+                           model = arma_harm,
+                           xreg = x_harm_full)
+all_fitted <- fitted(validation_filter)
+test_pred_y <- tail(all_fitted, length(test_y))
+test_pred_mat[model_no, ] <- test_pred_y
+test_rmse <- rmse(test_y,
+                  test_pred_y)
+rmse_df$test_rmse[model_no] <- test_rmse
+test_rmse
+
+
+###### Harmonics model with only AR1
+
+model_no <- model_no + 1
+row.names(rmse_df)[model_no] <- "Harmonics AR1"
+
+arma_harm <- Arima(
+  train_y,
+  order = c(1, 0, 0),
+  xreg = x_harm_train,
+  include.mean = TRUE
+)
+
+summary(arma_harm)
+train_rmse <- accuracy(arma_harm)[,'RMSE']
+rmse_df$train_rmse[model_no] <- train_rmse
+train_rmse
+
+
+validation_filter <- Arima(full_y,
+                           model = arma_harm,
+                           xreg = x_harm_full)
+all_fitted <- fitted(validation_filter)
+test_pred_y <- tail(all_fitted, length(test_y))
+test_pred_mat[model_no, ] <- test_pred_y
+test_rmse <- rmse(test_y,
+                  test_pred_y)
+rmse_df$test_rmse[model_no] <- test_rmse
+test_rmse
+
+
+###### Harmonics model with 12 year cycle
+
+model_no <- model_no + 1
+row.names(rmse_df)[model_no] <- "Harmonics + 12 Year Cycle AR1 MA1"
+
+spec_df <- data.frame(prcp_t12 = lagged_data("prcp_cal", 12),
+                      prcp_t24 = lagged_data("prcp_cal", 24),
+                      prcp_t36 = lagged_data("prcp_cal", 36),
+                      sst_t12 = lagged_data("sst_water", 12),
+                      sst_t24 = lagged_data("sst_water", 24),
+                      sst_t36 = lagged_data("sst_water", 36),
+                      gsl_change_target = lagged_data("gsl_change_cal", 0))
+spec_df <- cbind(x_harm_full, spec_df)
+
+spec_data <- data_split(spec_df)
+
+spec_arima <- Arima(spec_data$train_y,
+                    order = c(1, 0, 1),
+                    xreg = spec_data$train_x)
+summary(spec_arima)
+train_rmse <- accuracy(spec_arima)[,'RMSE']
+rmse_df$train_rmse[model_no] <- train_rmse
+train_rmse
+
+test_pred_y <- predict_arima(spec_arima, spec_data)
+test_pred_mat[model_no, ] <- test_pred_y
+test_rmse <- rmse(spec_data$test_y,
+                  test_pred_y)
+rmse_df$test_rmse[model_no] <- test_rmse
+test_rmse
+
+########## Ensembles ########################
+
+test_pred_mat <- test_pred_mat[1:22,]
+
+model_no <- model_no + 1
+row.names(rmse_df)[model_no] <- "Naive Ensemble - All Models"
+all_ensemble <- apply(test_pred_mat, MARGIN = 2, FUN = median)
+test_rmse <- rmse(test_y,
+                  all_ensemble)
+rmse_df$test_rmse[model_no] <- test_rmse
+test_rmse
+
+model_no <- model_no + 1
+row.names(rmse_df)[model_no] <- "Naive Ensemble - Selected Models"
+select_ensemble <- apply(test_pred_mat[-c(2,7,8,9,10),],
+                         MARGIN = 2, FUN = median)
+test_rmse <- rmse(test_y,
+                  select_ensemble)
+rmse_df$test_rmse[model_no] <- test_rmse
+test_rmse
+
+model_no <- model_no + 1
+row.names(rmse_df)[model_no] <- "Naive Ensemble - 5 Selected Models"
+select_five_ensemble <- apply(test_pred_mat[c(13,14,15,16,22),],
+                       MARGIN = 2, FUN = median)
+test_rmse <- rmse(test_y,
+                  select_five_ensemble)
+rmse_df$test_rmse[model_no] <- test_rmse
+test_rmse
+
