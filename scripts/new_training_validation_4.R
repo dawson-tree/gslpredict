@@ -1204,3 +1204,6 @@ test_rmse <- rmse(test_y,
 rmse_df$test_rmse[model_no] <- test_rmse
 test_rmse
 
+write.csv(rmse_df,
+          "C:/Users/dtree/Box/UCC/Data/rmse_df_paper_4.csv",
+          row.names = TRUE)
