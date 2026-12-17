@@ -18,24 +18,28 @@ test_gsl_change = lagged_data("gsl_change_cal", 0)[66:83]
 
 gsl_prcp_spec <- spectrum(cbind(train_gsl_change, train_prcp),
                           plot = FALSE, spans = c(5,5))
-plot(gsl_prcp_spec$coh, type = "l", main = "Precipitation Spectral Coherence")
+plot(gsl_prcp_spec$coh, type = "l", main = "Precipitation Spectral Coherence",
+     xaxt = "n")
+axis(side = 1, at = 1:54, labels = round(1/gsl_prcp_spec$freq, 2))
 abline(v = seq(from = 0, to = 54, by = 2), col = "lightgray", lty = "dashed")
 
 1/gsl_prcp_spec$freq
 t(gsl_prcp_spec$phase)
 
 # 5,5: 9, 27, 37
-# Years: 12, 4, 3
+# Years: 12, 4, 3, 2
 
 gsl_sst_spec <- spectrum(cbind(train_gsl_change, train_sst),
                          plot = FALSE, spans = c(5,5))
-plot(gsl_sst_spec$coh, type = "l", main = "SST Spectral Coherence")
-abline(v = seq(from = 0, to = 64, by = 2), col = "lightgray", lty = "dashed")
+plot(gsl_sst_spec$coh, type = "l", main = "Precipitation SST Coherence",
+     xaxt = "n")
+axis(side = 1, at = 1:54, labels = round(1/gsl_prcp_spec$freq, 2))
+abline(v = seq(from = 0, to = 54, by = 2), col = "lightgray", lty = "dashed")
 
 1/gsl_sst_spec$freq
 
 # 5,5: 9, 30, 35, 43
-# Years: 12, 3.6, 3, 2.5
+# Years: 12, 3
 
 
 
@@ -79,3 +83,54 @@ checkresiduals(f_102)
 checkresiduals(f_107)
 checkresiduals(f_1013)
 checkresiduals(f_1020)
+
+
+
+
+
+# New workflow: Correlation stuff
+
+train_gsl_change <- gsl_change_historic_cal[
+  1:which(names(gsl_change_historic_cal) == "2006-2007")
+]
+
+train_prcp <- prcp_historic_cal[
+  1:which(names(gsl_change_historic_cal) == "2006-2007")
+]
+
+train_sst <- sst_historic_water[
+  1:which(names(gsl_change_historic_cal) == "2006-2007")
+]
+
+
+prcp_cor_list <- lapply(seq_len(50), function(i) {
+
+  cor_gsl_change <- train_gsl_change[(1+i):length(train_gsl_change)]
+  cor_prcp <- train_prcp[1:length(cor_gsl_change)]
+
+  cor(cor_gsl_change, cor_prcp)
+}) |>
+  unlist()
+
+plot(abs(prcp_cor_list), type = "l")
+abline(v = seq(from = 0, to = 50, by = 2), col = "lightgray", lty = "dashed")
+
+# 1, 7, 18, 28, 35
+
+
+sst_cor_list <- lapply(seq_len(50), function(i) {
+
+  cor_gsl_change <- train_gsl_change[(1+i):length(train_gsl_change)]
+  cor_sst <- train_sst[1:length(cor_gsl_change)]
+
+  cor(cor_gsl_change, cor_sst)
+}) |>
+  unlist()
+
+plot(abs(sst_cor_list), type = "l")
+abline(v = seq(from = 0, to = 50, by = 2), col = "lightgray", lty = "dashed")
+
+# 3, 9, 17, 35, (43, 48)
+
+
+# Harmonic stuff
