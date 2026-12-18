@@ -2,7 +2,7 @@
 #' @importFrom dataRetrieval read_waterdata_daily
 #'
 #' @export
-get_gsl_change_cal <- function(cal_year, max_retries = 5, wait_seconds = 2) {
+get_gsl_change_cal <- function(cal_year) {
   start_year <- as.character(cal_year-1)
   end_year <- as.character(cal_year)
 
@@ -25,7 +25,6 @@ get_gsl_change_cal <- function(cal_year, max_retries = 5, wait_seconds = 2) {
 # water_year is the second year in the second set of years
 
 #' @importFrom dataRetrieval read_waterdata_daily
-#' @importFrom dplyr group_by summarize
 #'
 #' @export
 get_gsl_change_water <- function(water_year) {
@@ -52,237 +51,210 @@ get_gsl_change_water <- function(water_year) {
 
 # library(ncdf4)
 #' @importFrom ncdf4 nc_open ncvar_get nc_close
-get_sst_water <- function(water_year) {
+get_sst_water <- function(water_year, max_retries = 5, wait_time = 2) {
 
   time_start <- (water_year - 1856)*12 - 4
 
-  nc <- ncdf4::nc_open(paste0("https://psl.noaa.gov/thredds/dodsC/Datasets/",
-                              "kaplan_sst/sst.mean.anom.nc"))
+  attempt <- 1
 
-  sst <- ncdf4::ncvar_get(nc,
-                          "sst",
-                          start = c(33, 18, time_start),
-                          count = c(10, 2, 12))
-  ncdf4::nc_close(nc)
+  while (attempt <= max_retries) {
 
-  sst_geo_mean <- apply(sst, MARGIN = 3, FUN = mean)
+    sst <- tryCatch(
+      {
+        nc <- ncdf4::nc_open(
+          paste0("https://psl.noaa.gov/thredds/dodsC/Datasets/",
+                                    "kaplan_sst/sst.mean.anom.nc"))
+        on.exit(ncdf4::nc_close(nc))
 
-  sst_year_mean <- mean(sst_geo_mean)
+        ncdf4::ncvar_get(nc,
+                         "sst",
+                         start = c(33, 18, time_start),
+                         count = c(10, 2, 12))
 
-  sst_year_mean
+      },
+      error = function(e) {
+        message(sprintf("Attempt %d failed: %s", attempt, e$message))
+        return(NULL)
+      }
+    )
+
+    if (!is.null(sst)) {
+      sst_year_mean <- process_sst(sst)
+      return(sst_year_mean)
+    }
+
+    if (attempt < max_retries) {
+      Sys.sleep(wait_seconds * attempt)
+    }
+
+    attempt <- attempt + 1
+  }
+
+  stop(paste0(max_retries, "/", max_retries,
+              " attempts failed, unable to pull the sea surface temperature ",
+              "for the calendar year ",
+              water_year))
 
 }
 
 
 # library(ncdf4)
 #' @importFrom ncdf4 nc_open ncvar_get nc_close
-get_sst_cal <- function(cal_year) {
+get_sst_cal <- function(cal_year, max_retries = 5, wait_time = 2) {
 
   time_start <- (cal_year - 1856)*12 + 1
 
-  nc <- ncdf4::nc_open(paste0("https://psl.noaa.gov/thredds/dodsC/Datasets/",
-                              "kaplan_sst/sst.mean.anom.nc"))
+  attempt <- 1
 
-  sst <- ncdf4::ncvar_get(nc,
-                          "sst",
-                          start = c(33, 18, time_start),
-                          count = c(10, 2, 12))
-  ncdf4::nc_close(nc)
+  while (attempt <= max_retries) {
 
-  sst_geo_mean <- apply(sst, MARGIN = 3, FUN = mean)
+    sst <- tryCatch(
+      {
+        nc <- ncdf4::nc_open(
+          paste0("https://psl.noaa.gov/thredds/dodsC/Datasets/",
+                 "kaplan_sst/sst.mean.anom.nc"))
+        on.exit(ncdf4::nc_close(nc))
 
-  sst_year_mean <- mean(sst_geo_mean)
+        ncdf4::ncvar_get(nc,
+                         "sst",
+                         start = c(33, 18, time_start),
+                         count = c(10, 2, 12))
 
-  sst_year_mean
+      },
+      error = function(e) {
+        message(sprintf("Attempt %d failed: %s", attempt, e$message))
+        return(NULL)
+      }
+    )
+
+    if (!is.null(sst)) {
+      sst_year_mean <- process_sst(sst)
+      return(sst_year_mean)
+    }
+
+    if (attempt < max_retries) {
+      Sys.sleep(wait_seconds * attempt)
+    }
+
+    attempt <- attempt + 1
+  }
+
+  stop(paste0(max_retries, "/", max_retries,
+              " attempts failed, unable to pull the sea surface temperature ",
+              "for the calendar year ",
+              cal_year))
 
 }
 
 
 
 
-#' @importFrom readnoaa noaa_stations
-#' @importFrom sf st_bbox st_transform st_as_sf st_join st_intersects
-#' @importFrom dplyr group_by summarize n
-#' @importFrom data.table fread
-#'
+
 #' @export
 get_prcp_cal <- function(cal_year) {
 
-  url <- paste0("https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/",
-                cal_year,
-                ".csv.gz")
+  year_record <- get_prcp_year_record(cal_year)
+  stations <- get_stations()
+  process_prcp_cal(year_record, stations)
+
+}
+
+
+#' @export
+get_prcp_water <- function(water_year) {
+
+  year1 <- water_year - 1
+  year2 <- water_year
+
+  year1_record <- get_prcp_year_record(year1)
+  year2_record <- get_prcp_year_record(year2)
+  stations <- get_stations()
+  process_prcp_water(year1_record,
+                     year2_record,
+                     stations)
+
+}
+
+
+#' @importFrom data.table fread
+get_prcp_year_record <- function(year, max_retries = 5, wait_time = 2) {
 
   old_opts <- options(timeout = 1000)
   on.exit(options(old_opts))
-  year_record <- data.table::fread(url,
-                                   data.table = FALSE)
 
+  url <- paste0("https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/",
+                year,
+                ".csv.gz")
 
-  year_prcp <- year_record[year_record$V3 == "PRCP",]
+  attempt <- 1
 
-  # Quality flag filter
-  year_prcp <- year_prcp[year_prcp$V6 == "",]
+  while (attempt <= max_retries) {
 
-  # Not multi-day measurement filter
-  year_prcp <- year_prcp[year_prcp$V5 != "A",]
+    year_record <- tryCatch(
+      {
+        data.table::fread(url, data.table = FALSE)
+      },
+      error = function(e) {
+        message(sprintf("Attempt %d to pull precipitation data failed: %s",
+                        attempt, e$message))
+        return(NULL)
+      }
+      )
+      if (!is.null(year_record)) {
+        return(year_record)
+      }
 
-  gsl_bbox <- sf::st_bbox(gsl_watershed) |>
-    sf::st_transform(crs = 4326)
-  gsl_bbox <- gsl_bbox[c(2,1,4,3)]
+    if (attempt < max_retries) {
+      Sys.sleep(wait_seconds * attempt)
+    }
 
-  stations <- readnoaa::noaa_stations(bbox = gsl_bbox, limit = 10000L)
-  stations_sf <- sf::st_as_sf(stations,
-                              coords = c("longitude", "latitude"),
-                              crs = 4326)
-  gsl_stations <- sf::st_join(stations_sf,
-                              gsl_watershed,
-                              join = sf::st_intersects,
-                              left = FALSE)
-  gsl_station_ids <- gsl_stations$station
+      attempt <- attempt + 1
+    }
 
-  gsl_year_prcp <- year_prcp[year_prcp$V1 %in% gsl_station_ids,]
-
-  gsl_year_prcp$year <- gsl_year_prcp$V2 |>
-    as.character() |>
-    substr(start = 1, stop = 4)
-
-  gsl_year_prcp$month <- gsl_year_prcp$V2 |>
-    as.character() |>
-    substr(start = 5, stop = 6)
-
-  prcp_month_means <- gsl_year_prcp |>
-    dplyr::group_by(V1, year, month) |>
-    dplyr::summarize(
-      prcp_month_mean = mean(V4, na.rm = TRUE),
-      prcp_month_n = dplyr::n()
-    )
-
-  # Only include months with at least 90% non-missing days
-  prcp_month_means$cutoff <- apply(prcp_month_means, MARGIN = 1, function(data) {
-    (0.9 * month_n_days(data['month'],
-                        data['year'])) |>
-      ceiling()
-  })
-
-  prcp_month_means <- prcp_month_means[
-    prcp_month_means$prcp_month_n >= prcp_month_means$cutoff,
-  ]
-
-  prcp_year_means <- prcp_month_means |>
-    dplyr::group_by(V1, year) |>
-    dplyr::summarize(
-      prcp_year_mean = mean(prcp_month_mean, na.rm = TRUE),
-      prcp_year_n = dplyr::n()
-    )
-
-  # Only include stations with valid data for every month of the year
-  prcp_year_means <- prcp_year_means[prcp_year_means$prcp_year_n == 12,]
-
-  # Find the mean and convert it from mm to inches
-  mean(prcp_year_means$prcp_year_mean)/25.4
+  stop(paste0(max_retries, "/", max_retries,
+              " attempts failed, unable to pull the precipitation for ",
+              "the year ",
+              year))
 
 }
 
 
 #' @importFrom readnoaa noaa_stations
-#' @importFrom sf st_bbox st_transform st_as_sf st_join st_intersects
-#' @importFrom dplyr group_by summarize n
-#' @importFrom data.table fread
-#'
-#' @export
-get_prcp_water <- function(water_year) {
-  year1 <- water_year - 1
-  year2 <- water_year
-
-  url1 <- paste0("https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/",
-                 year1,
-                 ".csv.gz")
-  url2 <- paste0("https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/",
-                 year2,
-                 ".csv.gz")
-
-  old_opts <- options(timeout = 1000)
-  on.exit(options(old_opts))
-  year1_record <- data.table::fread(url1,
-                                    data.table = FALSE)
-  year2_record <- data.table::fread(url2,
-                                    data.table = FALSE)
-
-  year1_prcp <- year1_record[year1_record$V3 == "PRCP",]
-  year2_prcp <- year2_record[year2_record$V3 == "PRCP",]
-  prcp <- rbind(year1_prcp, year2_prcp)
-
-  # Quality flag filter
-  prcp <- prcp[prcp$V6 == "",]
-
-  # Not multi-day measurement filter
-  prcp <- prcp[prcp$V5 != "A",]
+#' @importFrom sf st_bbox st_transform
+get_stations <- function(max_retries = 5, wait_time = 2) {
 
   gsl_bbox <- sf::st_bbox(gsl_watershed) |>
     sf::st_transform(crs = 4326)
   gsl_bbox <- gsl_bbox[c(2,1,4,3)]
 
-  stations <- readnoaa::noaa_stations(bbox = gsl_bbox, limit = 10000L)
-  stations_sf <- sf::st_as_sf(stations,
-                              coords = c("longitude", "latitude"),
-                              crs = 4326)
-  gsl_stations <- sf::st_join(stations_sf,
-                              gsl_watershed,
-                              join = sf::st_intersects,
-                              left = FALSE)
-  gsl_station_ids <- gsl_stations$station
+  attempt <- 1
 
-  gsl_prcp <- prcp[prcp$V1 %in% gsl_station_ids,]
+  while (attempt <= max_retries) {
 
-  gsl_prcp$year <- gsl_prcp$V2 |>
-    as.character() |>
-    substr(start = 1, stop = 4)
-
-  gsl_prcp$month <- gsl_prcp$V2 |>
-    as.character() |>
-    substr(start = 5, stop = 6)
-
-  gsl_prcp$water_year <- ifelse(as.numeric(gsl_prcp$month) > 7,
-                                paste0(gsl_prcp$year,
-                                       "/",
-                                       as.character(
-                                         as.numeric(gsl_prcp$year) + 1)),
-                                paste0(as.character(
-                                  as.numeric(gsl_prcp$year) - 1),
-                                  "/",
-                                  gsl_prcp$year)
-  )
-
-
-  prcp_month_means <- gsl_prcp |>
-    dplyr::group_by(V1, water_year, year, month,) |>
-    dplyr::summarize(
-      prcp_month_mean = mean(V4, na.rm = TRUE),
-      prcp_month_n = dplyr::n()
+    stations <- tryCatch(
+      {
+        readnoaa::noaa_stations(bbox = gsl_bbox, limit = 10000L)
+      },
+      error = function(e) {
+        message(sprintf("Attempt %d to pull station data failed: %s",
+                        attempt, e$message))
+        return(NULL)
+      }
     )
 
-  # Only include months with at least 90% non-missing days
-  prcp_month_means$cutoff <- apply(prcp_month_means, MARGIN = 1, function(data) {
-    (0.9 * month_n_days(data['month'],
-                        data['year'])) |>
-      ceiling()
-  })
+    if (!is.null(stations)) {
+      return(stations)
+    }
 
-  prcp_month_means <- prcp_month_means[
-    prcp_month_means$prcp_month_n >= prcp_month_means$cutoff,
-  ]
+    if (attempt < max_retries) {
+      Sys.sleep(wait_seconds * attempt)
+    }
 
-  prcp_year_means <- prcp_month_means |>
-    dplyr::group_by(V1, water_year) |>
-    dplyr::summarize(
-      prcp_year_mean = mean(prcp_month_mean, na.rm = TRUE),
-      prcp_year_n = dplyr::n()
-    )
+    attempt <- attempt + 1
+  }
 
-  # Only include stations with valid data for every month of the year
-  prcp_year_means <- prcp_year_means[prcp_year_means$prcp_year_n == 12,]
-
-  # Find the mean and convert it from mm to inches
-  mean(prcp_year_means$prcp_year_mean)/25.4
+  stop(paste0(max_retries, "/", max_retries,
+              " attempts failed, unable to pull GSL watershed stations"))
 
 }
+

@@ -1,7 +1,5 @@
 # Gets the GSL change for one year
 #' @importFrom dplyr group_by summarize
-#'
-#' @export
 process_gsl_change_cal <- function(gsl_elev) {
 
   gsl_elev$year <- format(gsl_elev$time, "%Y")
@@ -15,14 +13,13 @@ process_gsl_change_cal <- function(gsl_elev) {
   # Change from the previous year in annual elevation mean for the south arm of
   # the Great Salt Lake (Station USGS-10010000)
 
-  year_means$elev_mean[2] - year_means$elev_mean[1]
+  gsl_change <- year_means$elev_mean[2] - year_means$elev_mean[1]
+  gsl_change
 
 }
 
 # water_year is the second year in the second set of years
 #' @importFrom dplyr group_by summarize
-#'
-#' @export
 process_gsl_change_water <- function(gsl_elev) {
 
   gsl_elev$year <- format(gsl_elev$time, "%Y") |>
@@ -40,7 +37,7 @@ process_gsl_change_water <- function(gsl_elev) {
                                        as.character(gsl_elev$year))
   )
 
-  gsl_elev_year_means <- gsl_elev |>
+  year_means <- gsl_elev |>
     dplyr::group_by(water_year) |>
     summarize(
       elev_mean = mean(value, na.rm = TRUE)
@@ -49,78 +46,28 @@ process_gsl_change_water <- function(gsl_elev) {
   # Change from the previous water year in annual elevation mean for the south
   # arm of the Great Salt Lake (Station USGS-10010000)
 
-  gsl_elev_year_means$elev_mean[2] - gsl_elev_year_means$elev_mean[1]
+  gsl_change <- year_means$elev_mean[2] - year_means$elev_mean[1]
+  gsl_change
 
 }
 
 
-# library(ncdf4)
-#' @importFrom ncdf4 nc_open ncvar_get nc_close
-get_sst_water <- function(water_year) {
 
-  time_start <- (water_year - 1856)*12 - 4
-
-  nc <- ncdf4::nc_open(paste0("https://psl.noaa.gov/thredds/dodsC/Datasets/",
-                              "kaplan_sst/sst.mean.anom.nc"))
-
-  sst <- ncdf4::ncvar_get(nc,
-                          "sst",
-                          start = c(33, 18, time_start),
-                          count = c(10, 2, 12))
-  ncdf4::nc_close(nc)
+process_sst <- function(sst) {
 
   sst_geo_mean <- apply(sst, MARGIN = 3, FUN = mean)
-
   sst_year_mean <- mean(sst_geo_mean)
-
-  sst_year_mean
-
-}
-
-
-# library(ncdf4)
-#' @importFrom ncdf4 nc_open ncvar_get nc_close
-get_sst_cal <- function(cal_year) {
-
-  time_start <- (cal_year - 1856)*12 + 1
-
-  nc <- ncdf4::nc_open(paste0("https://psl.noaa.gov/thredds/dodsC/Datasets/",
-                              "kaplan_sst/sst.mean.anom.nc"))
-
-  sst <- ncdf4::ncvar_get(nc,
-                          "sst",
-                          start = c(33, 18, time_start),
-                          count = c(10, 2, 12))
-  ncdf4::nc_close(nc)
-
-  sst_geo_mean <- apply(sst, MARGIN = 3, FUN = mean)
-
-  sst_year_mean <- mean(sst_geo_mean)
-
   sst_year_mean
 
 }
 
 
 
-
-#' @importFrom readnoaa noaa_stations
-#' @importFrom sf st_bbox st_transform st_as_sf st_join st_intersects
+#' @importFrom sf st_as_sf st_join st_intersects
 #' @importFrom dplyr group_by summarize n
-#' @importFrom data.table fread
 #'
 #' @export
-get_prcp_cal <- function(cal_year) {
-
-  url <- paste0("https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/",
-                cal_year,
-                ".csv.gz")
-
-  old_opts <- options(timeout = 1000)
-  on.exit(options(old_opts))
-  year_record <- data.table::fread(url,
-                                   data.table = FALSE)
-
+process_prcp_cal <- function(year_record, stations) {
 
   year_prcp <- year_record[year_record$V3 == "PRCP",]
 
@@ -130,11 +77,7 @@ get_prcp_cal <- function(cal_year) {
   # Not multi-day measurement filter
   year_prcp <- year_prcp[year_prcp$V5 != "A",]
 
-  gsl_bbox <- sf::st_bbox(gsl_watershed) |>
-    sf::st_transform(crs = 4326)
-  gsl_bbox <- gsl_bbox[c(2,1,4,3)]
 
-  stations <- readnoaa::noaa_stations(bbox = gsl_bbox, limit = 10000L)
   stations_sf <- sf::st_as_sf(stations,
                               coords = c("longitude", "latitude"),
                               crs = 4326)
@@ -188,29 +131,11 @@ get_prcp_cal <- function(cal_year) {
 }
 
 
-#' @importFrom readnoaa noaa_stations
-#' @importFrom sf st_bbox st_transform st_as_sf st_join st_intersects
+#' @importFrom sf st_as_sf st_join st_intersects
 #' @importFrom dplyr group_by summarize n
-#' @importFrom data.table fread
 #'
 #' @export
-get_prcp_water <- function(water_year) {
-  year1 <- water_year - 1
-  year2 <- water_year
-
-  url1 <- paste0("https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/",
-                 year1,
-                 ".csv.gz")
-  url2 <- paste0("https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/",
-                 year2,
-                 ".csv.gz")
-
-  old_opts <- options(timeout = 1000)
-  on.exit(options(old_opts))
-  year1_record <- data.table::fread(url1,
-                                    data.table = FALSE)
-  year2_record <- data.table::fread(url2,
-                                    data.table = FALSE)
+process_prcp_water <- function(year1_record, year2_record, stations) {
 
   year1_prcp <- year1_record[year1_record$V3 == "PRCP",]
   year2_prcp <- year2_record[year2_record$V3 == "PRCP",]
@@ -222,11 +147,6 @@ get_prcp_water <- function(water_year) {
   # Not multi-day measurement filter
   prcp <- prcp[prcp$V5 != "A",]
 
-  gsl_bbox <- sf::st_bbox(gsl_watershed) |>
-    sf::st_transform(crs = 4326)
-  gsl_bbox <- gsl_bbox[c(2,1,4,3)]
-
-  stations <- readnoaa::noaa_stations(bbox = gsl_bbox, limit = 10000L)
   stations_sf <- sf::st_as_sf(stations,
                               coords = c("longitude", "latitude"),
                               crs = 4326)
