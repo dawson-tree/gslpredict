@@ -7,8 +7,12 @@
 plag_predict(year, strategy = "cal")
 }
 \description{
+Dynamic stuff
+}
+\section{Earliest year you can use is 1943? (1946 would be better)}{
 
 }
+
 \section{Get a year's GSL change}{
 gsl_change_t1 <- get_gsl_change(year-1)
 }

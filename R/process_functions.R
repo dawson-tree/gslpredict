@@ -1,22 +1,9 @@
 # Gets the GSL change for one year
-# library(dataRetrieval)
-# library(dplyr)
-
-#' @importFrom dataRetrieval read_waterdata_daily
 #' @importFrom dplyr group_by summarize
 #'
 #' @export
-get_gsl_change_cal <- function(cal_year) {
-  start_year <- as.character(cal_year-1)
-  end_year <- as.character(cal_year)
+process_gsl_change_cal <- function(gsl_elev) {
 
-  gsl_elev <- dataRetrieval::read_waterdata_daily(
-    monitoring_location_id = "USGS-10010000",
-    time = c(paste0(start_year, "-01-01"),
-             paste0(end_year, "-12-31"))
-  )
-
-  years <- as.numeric(start_year):as.numeric(end_year)
   gsl_elev$year <- format(gsl_elev$time, "%Y")
 
   year_means <- gsl_elev |>
@@ -33,24 +20,11 @@ get_gsl_change_cal <- function(cal_year) {
 }
 
 # water_year is the second year in the second set of years
-
-#' @importFrom dataRetrieval read_waterdata_daily
 #' @importFrom dplyr group_by summarize
 #'
 #' @export
-get_gsl_change_water <- function(water_year) {
+process_gsl_change_water <- function(gsl_elev) {
 
-  start_year <- as.character(water_year-2)
-  mid_year <- as.character(water_year-1)
-  end_year <- as.character(water_year)
-
-  gsl_elev <- dataRetrieval::read_waterdata_daily(
-    monitoring_location_id = "USGS-10010000",
-    time = c(paste0(start_year, "-08-01"),
-             paste0(end_year, "-07-31"))
-  )
-
-  gsl_elev$year_mo <- format(gsl_elev$time, "%Y%m")
   gsl_elev$year <- format(gsl_elev$time, "%Y") |>
     as.numeric()
   gsl_elev$month <- format(gsl_elev$time, "%m") |>
