@@ -28,24 +28,7 @@ lagged_data <- function(var,
 
 }
 
-# lagged_data <- function(var,
-#                         lag,
-#                         start = "1942-1943") {
-#   var_historic <- NULL
-#   if (var == "gsl_change") {
-#     var_historic <- gsl_change_historic
-#   } else if (var == "prcp"){
-#     var_historic <- cleaned_prcp_historic
-#   } else if (var == "sst"){
-#     var_historic <- sst_historic[-1]
-#   }
-#
-#   var_historic[
-#     (which(names(gsl_change_historic) == start) - lag):
-#       (length(gsl_change_historic) - lag)
-#   ]
-#
-# }
+
 
 #' @export
 data_split <- function(df) {
@@ -72,7 +55,6 @@ data_split <- function(df) {
     test_years = seq(from = 2008, length.out = 18)
   )
 }
-
 
 
 

@@ -1,66 +1,86 @@
 
-#' best_model_predict <- function(year) {
-#'
-#'   # Get a year's GSL change
-#'   gsl_change_t1 <- get_gsl_change(year-1)
-#'
-#'   # Get a year's prcp
-#'   prcp_t8 <- get_prcp(year-8)
-#'   prcp_t17 <- get_prcp(year-17)
-#'   prcp_t18 <- get_prcp(year-18)
-#'   prcp_t42 <- get_prcp(year-42)
-#'
-#'   # Get a year's sst_change
-#'   sst_change_t8 <- get_sst_change(year-8)
-#'   sst_change_t17 <- get_sst_change(year-17)
-#'   sst_change_t18 <- get_sst_change(year-18)
-#'   sst_change_t42 <- get_sst_change(year-42)
-#'
-#'   # Get principal components
-#'   pc1_t8 <- pc1_calculate(sst_change_t8, prcp_t8)
-#'   pc1_t17 <- pc1_calculate(sst_change_t17, prcp_t17)
-#'   pc1_t42 <- pc1_calculate(sst_change_t42, prcp_t42)
-#'   pc2_t18 <- pc2_calculate(sst_change_t18, prcp_t18)
-#'
-#'   pclag_calculate(gsl_change_t1,
-#'                   pc1_t8,
-#'                   pc1_t17,
-#'                   pc1_t42,
-#'                   pc2_t18)
-#' }
-#'
-#'
-#'
-#'
-#' spec_df <- data.frame(prcp_t1 = lagged_data("prcp_water", 1),
-#'                       prcp_t7 = lagged_data("prcp_water", 7),
-#'                       prcp_t18 = lagged_data("prcp_water", 18),
-#'                       prcp_t28 = lagged_data("prcp_water", 28),
-#'                       prcp_t35 = lagged_data("prcp_water", 35),
-#'                       gsl_change_target = lagged_data("gsl_change_water", 0))
-#'
-#' spec_data <- data_split(spec_df)
-#'
-#' ######## Spectral Coherence-Based ARIMA Model
-#'
-#' spec_arima <- Arima(spec_data$train_y,
-#'                     order = c(1, 0, 1),
-#'                     xreg = spec_data$train_x)
-#' summary(spec_arima)
-#' train_rmse <- accuracy(spec_arima)[,'RMSE']
-#' train_rmse
-#'
-#' test_pred_y <- predict_arima(spec_arima, spec_data)
-#' test_rmse <- rmse(spec_data$test_y,
-#'                   test_pred_y)
-#' test_rmse
-#'
-#' plot_test(spec_arima,
-#'           spec_data,
-#'           title = "Actual vs Predicted GSL Elevation Change by Year - Spectral Coherence-Based ARIMA Model")
-#'
-#' spec_forecast <- forecast_arima(spec_arima,
-#'                                 spec_data)
-#'
-#' forecast_rmse <- forecast_rmse(spec_forecast)
-#' forecast_rmse
+best_model_predict <- function(year) {
+
+  # Need to load the updated datasets
+
+  # If somebody enters the year 2026, they need to be 125 for it to work
+  yrs_needed <- year - 1901 - length(prcp_t1_updated)
+
+  if (yrs_needed > 0) {
+    prcp_t1_updated_temp <- prcp_t1_updated
+    # prcp isn't long enough
+    for (i in seq_len(yrs_needed)) {
+      new_prcp <- get_prcp_water(year - i)
+      prcp_t1_updated_temp <- c(prcp_t1_updated_temp, new_prcp)
+    }
+    prcp_t1_updated <- prcp_t1_updated_temp
+    usethis::use_data(prcp_t1_updated, overwrite = TRUE)
+  }
+
+  # Check to see if they need to be updated more
+
+
+  # Update them if needed
+
+  prcp_t1 <- as.matrix(prcp_historic_water[-c(124, 125, 126)][-length(prcp_historic_water)])
+  gsl_change_target <- gsl_change_historic_water[-c(125, 126)][-1]
+
+
+
+
+
+
+  validation_filter <- Arima(data$full_y,
+                             model = best_model,
+                             xreg = data$full_x)
+  all_fitted <- fitted(validation_filter)
+  test_pred_y <- tail(all_fitted, length(data$test_y))
+  test_pred_y
+  test_rmse <- rmse(spec_data$test_y,
+                    test_pred_y)
+  test_rmse
+
+
+
+
+
+
+
+}
+
+
+
+
+# spec_df <- data.frame(prcp_t1 = lagged_data("prcp_water", 1),
+#                       prcp_t7 = lagged_data("prcp_water", 7),
+#                       prcp_t18 = lagged_data("prcp_water", 18),
+#                       prcp_t28 = lagged_data("prcp_water", 28),
+#                       prcp_t35 = lagged_data("prcp_water", 35),
+#                       gsl_change_target = lagged_data("gsl_change_water", 0))
+#
+# data <- data_split(spec_df)
+#
+# ######## Spectral Coherence-Based ARIMA Model
+#
+# arima_model <- Arima(spec_data$train_y,
+#                     order = c(1, 0, 1),
+#                     xreg = data$train_x)
+# validation_filter <- Arima(data$full_y,
+#                            model = arima_model,
+#                            xreg = data$full_x)
+# all_fitted <- fitted(validation_filter)
+# test_pred_y <- tail(all_fitted, length(data$test_y))
+# test_pred_y
+# test_rmse <- rmse(spec_data$test_y,
+#                   test_pred_y)
+# test_rmse
+#
+# plot_test(spec_arima,
+#           spec_data,
+#           title = "Actual vs Predicted GSL Elevation Change by Year - Spectral Coherence-Based ARIMA Model")
+#
+# spec_forecast <- forecast_arima(spec_arima,
+#                                 spec_data)
+#
+# forecast_rmse <- forecast_rmse(spec_forecast)
+# forecast_rmse
