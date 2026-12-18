@@ -84,7 +84,7 @@ get_sst_water <- function(water_year, max_retries = 5, wait_time = 2) {
     }
 
     if (attempt < max_retries) {
-      Sys.sleep(wait_seconds * attempt)
+      Sys.sleep(wait_time * attempt)
     }
 
     attempt <- attempt + 1
@@ -133,7 +133,7 @@ get_sst_cal <- function(cal_year, max_retries = 5, wait_time = 2) {
     }
 
     if (attempt < max_retries) {
-      Sys.sleep(wait_seconds * attempt)
+      Sys.sleep(wait_time * attempt)
     }
 
     attempt <- attempt + 1
@@ -205,7 +205,7 @@ get_prcp_year_record <- function(year, max_retries = 5, wait_time = 2) {
       }
 
     if (attempt < max_retries) {
-      Sys.sleep(wait_seconds * attempt)
+      Sys.sleep(wait_time * attempt)
     }
 
       attempt <- attempt + 1
@@ -247,7 +247,7 @@ get_stations <- function(max_retries = 5, wait_time = 2) {
     }
 
     if (attempt < max_retries) {
-      Sys.sleep(wait_seconds * attempt)
+      Sys.sleep(wait_time * attempt)
     }
 
     attempt <- attempt + 1
