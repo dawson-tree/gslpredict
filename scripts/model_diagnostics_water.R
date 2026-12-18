@@ -92,7 +92,7 @@ train_sst <- sst_historic_water[
   1:which(names(gsl_change_historic_cal) == "2006-2007")
 ]
 
-par(mfrow=c(1,1))
+par(mfrow)
 
 prcp_cor_list <- lapply(seq_len(50), function(i) {
 
@@ -121,6 +121,4 @@ sst_cor_list <- lapply(seq_len(50), function(i) {
 plot(abs(sst_cor_list), type = "l")
 abline(v = seq(from = 0, to = 50, by = 2), col = "lightgray", lty = "dashed")
 
-# 3, 9, 17, 34
-
-
+# 3, 9, 17, 35

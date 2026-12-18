@@ -2,9 +2,9 @@ library(forecast)
 devtools::load_all(".")
 par(mfrow=c(1,1))
 
-rmse_df <- data.frame(train_rmse = vector("numeric", length = 25L),
-                      test_rmse = vector("numeric", length = 25L),
-                      forecast_rmse = vector("numeric", length = 25L))
+rmse_df <- data.frame(train_rmse = vector("numeric", length = 28L),
+                      test_rmse = vector("numeric", length = 28L),
+                      forecast_rmse = vector("numeric", length = 28L))
 test_pred_mat <- matrix(NA, nrow = 25, ncol = 18)
 
 ########### PLag Data
@@ -946,6 +946,86 @@ rmse_df$forecast_rmse[model_no] <- forecast_rmse
 forecast_rmse
 
 
+############ Simpler Correlation based model
+
+model_no <- model_no + 1
+row.names(rmse_df)[model_no] <- "1 and 18 Year Correlation Lags AR1 MA1 - Prcp Only"
+
+spec_df <- data.frame(prcp_t1 = lagged_data("prcp_water", 1),
+                      prcp_t18 = lagged_data("prcp_water", 18),
+                      gsl_change_target = lagged_data("gsl_change_water", 0))
+
+spec_data <- data_split(spec_df)
+
+######## Spectral Coherence-Based ARIMA Model
+
+spec_arima <- Arima(spec_data$train_y,
+                    order = c(1, 0, 1),
+                    xreg = spec_data$train_x)
+summary(spec_arima)
+train_rmse <- accuracy(spec_arima)[,'RMSE']
+rmse_df$train_rmse[model_no] <- train_rmse
+train_rmse
+
+test_pred_y <- predict_arima(spec_arima, spec_data)
+test_pred_mat[model_no, ] <- test_pred_y
+test_rmse <- rmse(spec_data$test_y,
+                  test_pred_y)
+rmse_df$test_rmse[model_no] <- test_rmse
+test_rmse
+
+plot_test(spec_arima,
+          spec_data,
+          title = "Actual vs Predicted GSL Elevation Change by Year - Spectral Coherence-Based ARIMA Model")
+
+spec_forecast <- forecast_arima(spec_arima,
+                                spec_data)
+
+forecast_rmse <- forecast_rmse(spec_forecast)
+rmse_df$forecast_rmse[model_no] <- forecast_rmse
+forecast_rmse
+
+
+############ 1 Year Correlation based model
+
+model_no <- model_no + 1
+row.names(rmse_df)[model_no] <- "1 Year Correlation Lag AR1 MA1 - Prcp Only"
+
+spec_df <- data.frame(prcp_t1 = lagged_data("prcp_water", 1),
+                      gsl_change_target = lagged_data("gsl_change_water", 0))
+
+spec_data <- data_split(spec_df)
+
+######## Spectral Coherence-Based ARIMA Model
+
+spec_arima <- Arima(spec_data$train_y,
+                    order = c(1, 0, 1),
+                    xreg = spec_data$train_x)
+summary(spec_arima)
+checkresiduals(spec_arima)
+train_rmse <- accuracy(spec_arima)[,'RMSE']
+rmse_df$train_rmse[model_no] <- train_rmse
+train_rmse
+
+test_pred_y <- predict_arima(spec_arima, spec_data)
+test_pred_mat[model_no, ] <- test_pred_y
+test_rmse <- rmse(spec_data$test_y,
+                  test_pred_y)
+rmse_df$test_rmse[model_no] <- test_rmse
+test_rmse
+
+plot_test(spec_arima,
+          spec_data,
+          title = "Actual vs Predicted GSL Elevation Change by Year - Spectral Coherence-Based ARIMA Model")
+
+spec_forecast <- forecast_arima(spec_arima,
+                                spec_data)
+
+forecast_rmse <- forecast_rmse(spec_forecast)
+rmse_df$forecast_rmse[model_no] <- forecast_rmse
+forecast_rmse
+
+
 ############ Based off of correct interpretation of spectral coherence (12 year lag)
 
 model_no <- model_no + 1
@@ -1145,9 +1225,37 @@ test_rmse <- rmse(spec_data$test_y,
 rmse_df$test_rmse[model_no] <- test_rmse
 test_rmse
 
+
+###### Harmonics model with 1 year correlation prcp lag
+
+model_no <- model_no + 1
+row.names(rmse_df)[model_no] <- "Harmonics + 1 Year Correlation Lag AR1 MA1 - Prcp Only"
+
+spec_df <- data.frame(prcp_t1 = lagged_data("prcp_water", 1),
+                      gsl_change_target = lagged_data("gsl_change_water", 0))
+spec_df <- cbind(x_harm_full, spec_df)
+
+spec_data <- data_split(spec_df)
+
+spec_arima <- Arima(spec_data$train_y,
+                    order = c(1, 0, 1),
+                    xreg = spec_data$train_x)
+summary(spec_arima)
+checkresiduals(spec_arima)
+train_rmse <- accuracy(spec_arima)[,'RMSE']
+rmse_df$train_rmse[model_no] <- train_rmse
+train_rmse
+
+test_pred_y <- predict_arima(spec_arima, spec_data)
+test_pred_mat[model_no, ] <- test_pred_y
+test_rmse <- rmse(spec_data$test_y,
+                  test_pred_y)
+rmse_df$test_rmse[model_no] <- test_rmse
+test_rmse
+
 ########## Ensembles ########################
 
-test_pred_mat <- test_pred_mat[1:22,]
+test_pred_mat <- test_pred_mat[1:25,]
 
 model_no <- model_no + 1
 row.names(rmse_df)[model_no] <- "Naive Ensemble - All Models"
@@ -1167,11 +1275,11 @@ rmse_df$test_rmse[model_no] <- test_rmse
 test_rmse
 
 model_no <- model_no + 1
-row.names(rmse_df)[model_no] <- "Naive Ensemble - 4 Selected Models"
-select_four_ensemble <- apply(test_pred_mat[c(9,16,17,21),],
+row.names(rmse_df)[model_no] <- "Naive Ensemble - 7 Selected Models"
+select_seven_ensemble <- apply(test_pred_mat[c(9,16,17,18,19,24,25),],
                               MARGIN = 2, FUN = median)
 test_rmse <- rmse(test_y,
-                  select_four_ensemble)
+                  select_seven_ensemble)
 rmse_df$test_rmse[model_no] <- test_rmse
 test_rmse
 

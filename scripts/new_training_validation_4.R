@@ -927,6 +927,98 @@ rmse_df$forecast_rmse[model_no] <- forecast_rmse
 forecast_rmse
 
 
+########### New PC Arima Data (Does the same thing as the normal 12 year cyle)
+
+# model_no <- model_no + 1
+# row.names(rmse_df)[model_no] <- "New Spectral Coherence PCs AR1 MA1"
+#
+# new_pc_df <- data.frame(prcp_t12 = lagged_data("prcp_cal", 12),
+#                         prcp_t24 = lagged_data("prcp_cal", 24),
+#                         prcp_t36 = lagged_data("prcp_cal", 36),
+#                         sst_t12 = lagged_data("sst_water", 12),
+#                         sst_t24 = lagged_data("sst_water", 24),
+#                         sst_t36 = lagged_data("sst_water", 36),
+#                         gsl_change_target = lagged_data("gsl_change_cal", 0))
+#
+# new_pc_data <- data_split(new_pc_df)
+#
+# new_pc_df2 <- data.frame(prcp = c(new_pc_data$train_x[,'prcp_t12'],
+#                                   new_pc_data$train_x[,'prcp_t24'],
+#                                   new_pc_data$train_x[,'prcp_t36']),
+#                          sst = c(new_pc_data$train_x[,'sst_t12'],
+#                                  new_pc_data$train_x[,'sst_t24'],
+#                                  new_pc_data$train_x[,'sst_t36']))
+#
+# pca <- prcomp(new_pc_df2, center = TRUE, scale. = TRUE)
+#
+# # summary(pca)
+# # pca$rotation
+#
+# new_pc_df_std <- data.frame(prcp_t12 = new_pc_data$full_x[,'prcp_t12']*
+#                               pca$center[1] - pca$center[1],
+#                             prcp_t24 = new_pc_data$full_x[,'prcp_t24']*
+#                               pca$center[1] - pca$center[1],
+#                             prcp_t36 = new_pc_data$full_x[,'prcp_t36']*
+#                               pca$center[1] - pca$center[1],
+#                             sst_t12 = new_pc_data$full_x[,'sst_t12']*
+#                               pca$center[2] - pca$center[2],
+#                             sst_t24 = new_pc_data$full_x[,'sst_t24']*
+#                               pca$center[2] - pca$center[2],
+#                             sst_t36 = new_pc_data$full_x[,'sst_t36']*
+#                               pca$center[2] - pca$center[2])
+#
+# new_pc_df_pcs <- data.frame(pc1_t12 =
+#                               pca$rotation[1,1]*new_pc_df_std$prcp_t12 +
+#                               pca$rotation[1,2]*new_pc_df_std$sst_t12,
+#                             pc1_t24 =
+#                               pca$rotation[1,1]*new_pc_df_std$prcp_t24 +
+#                               pca$rotation[1,2]*new_pc_df_std$sst_t24,
+#                             pc1_t36 =
+#                               pca$rotation[1,1]*new_pc_df_std$prcp_t36 +
+#                               pca$rotation[1,2]*new_pc_df_std$sst_t36,
+#                             pc2_t12 =
+#                               pca$rotation[2,1]*new_pc_df_std$prcp_t12 +
+#                               pca$rotation[2,2]*new_pc_df_std$sst_t12,
+#                             pc2_t24 =
+#                               pca$rotation[2,1]*new_pc_df_std$prcp_t24 +
+#                               pca$rotation[2,2]*new_pc_df_std$sst_t24,
+#                             pc2_t36 =
+#                               pca$rotation[2,1]*new_pc_df_std$prcp_t36 +
+#                               pca$rotation[2,2]*new_pc_df_std$sst_t36,
+#                             gsl_change_target = lagged_data("gsl_change_cal", 0))
+#
+# new_pc_data <- data_split(new_pc_df_pcs)
+#
+# ########### New PC Arima Model
+#
+# new_pc_arima <- Arima(new_pc_data$train_y,
+#                       order = c(1, 0, 1),
+#                       xreg = new_pc_data$train_x)
+# summary(new_pc_arima)
+# train_rmse <- accuracy(new_pc_arima)[,'RMSE']
+# rmse_df$train_rmse[model_no] <- train_rmse
+# train_rmse
+#
+# test_pred_y <- predict_arima(new_pc_arima, new_pc_data)
+# test_pred_mat[model_no, ] <- test_pred_y
+# test_rmse <- rmse(new_pc_data$test_y,
+#                   test_pred_y)
+# rmse_df$test_rmse[model_no] <- test_rmse
+# test_rmse
+#
+# plot_test(new_pc_arima,
+#           new_pc_data,
+#           title = "Actual vs Predicted GSL Elevation Change by Year - PC ARIMA Model")
+#
+# new_pc_forecast <- forecast_arima(new_pc_arima,
+#                                   new_pc_data)
+#
+# forecast_rmse <- forecast_rmse(new_pc_forecast)
+# rmse_df$forecast_rmse[model_no] <- forecast_rmse
+# forecast_rmse
+
+
+
 ############################### PRECIPITATION ONLY VALIDATION ##################
 
 ############ Based off of correct interpretation of spectral coherence (12 year lag)
@@ -1173,6 +1265,8 @@ test_rmse <- rmse(spec_data$test_y,
                   test_pred_y)
 rmse_df$test_rmse[model_no] <- test_rmse
 test_rmse
+
+
 
 ########## Ensembles ########################
 
