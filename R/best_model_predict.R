@@ -25,17 +25,20 @@ best_model_predict <- function(year) {
     )
   }
 
-  n_rows <- nrow(prcp_t1_updated)
 
-  prcp_t1_ids <- 1:(n_rows - 1)
+  pred_prcp_n <- year - 1900
 
-  best_model_updated <- forecast::Arima(gsl_change_target_updated,
+  pred_gsl_n <- year - 1901
+
+  prcp_t1_ids <- 1:(pred_prcp_n - 1)
+
+  best_model_updated <- forecast::Arima(gsl_change_target_updated[1:pred_gsl_n],
                                         model = best_model,
                                         xreg = prcp_t1_updated[prcp_t1_ids,,
                                                                drop = FALSE])
 
   pred_forecast <- forecast::forecast(best_model_updated, h = 1,
-                                      xreg = prcp_t1_updated[n_rows,,
+                                      xreg = prcp_t1_updated[pred_prcp_n,,
                                                              drop = FALSE])
 
   pred <- as.numeric(pred_forecast$mean)
