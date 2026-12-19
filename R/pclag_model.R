@@ -20,7 +20,7 @@ pclag_calculate <- function(gsl_change_t1,
                             pc1_t17,
                             pc1_t42,
                             pc2_t18) {
-  # browser()
+
   gsl_change <- 0.508*gsl_change_t1 - 0.614*pc1_t8 -
     0.416*pc1_t17 + 0.442*pc1_t42 +
     0.722*pc2_t18

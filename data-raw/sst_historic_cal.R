@@ -19,11 +19,7 @@ sst_historic_cal <- matrix(sst_geo_means, byrow = FALSE,
                              nrow = 12) |>
   apply(MARGIN = 2, FUN = mean)
 
-# start_years <- 1899:2021
-# end_years <- start_years + 1
-# sst_years <- paste0(as.character(start_years),
-#                     "/",
-#                     as.character(end_years))
+
 sst_years <- 1900:2022
 names(sst_historic_cal) <- sst_years
 

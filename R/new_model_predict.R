@@ -22,7 +22,6 @@ new_model_predict <- function(year) {
 
   # If somebody enters the year 2026, the lengths need to be 125 for it to work
 
-
   if (length(prcp_t1_updated) < year - 1900) {
     prcp_yrs_needed <- year - 1900 - length(prcp_t1_updated)
     prcp_t1_updated <- update_prcp_t1_updated(prcp_t1_updated,

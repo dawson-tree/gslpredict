@@ -45,7 +45,7 @@ get_gsl_change_water <- function(water_year) {
 }
 
 
-# library(ncdf4)
+
 #' @importFrom ncdf4 nc_open ncvar_get nc_close
 get_sst_water <- function(water_year, max_retries = 5, wait_time = 2) {
 
@@ -94,7 +94,7 @@ get_sst_water <- function(water_year, max_retries = 5, wait_time = 2) {
 }
 
 
-# library(ncdf4)
+
 #' @importFrom ncdf4 nc_open ncvar_get nc_close
 get_sst_cal <- function(cal_year, max_retries = 5, wait_time = 2) {
 

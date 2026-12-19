@@ -17,9 +17,6 @@ lagged_data <- function(var,
     var_historic <- sst_historic_water
   }
 
-  # ref <-
-
-  # Figure out this part
   var_historic[
     (which(names(gsl_change_historic_cal) == start) - lag):
       (length(gsl_change_historic_cal) - lag)
@@ -103,17 +100,16 @@ forecast_arima <- function(arima_model,
   lapply(1:11, function(start_i) {
     end_i <- start_i + n_years - 1
 
-    # Shift the training window forward by appending test data up to the current start_i - 1
-    # (When start_i = 1, this gracefully defaults back to just your original training data)
+    # Shift the training window forward
     current_train_y <- c(data$train_y, data$test_y[seq_len(start_i - 1)])
     current_train_x <- rbind(data$train_x, data$test_x[seq_len(start_i - 1), , drop = FALSE])
 
-    # Refit the model to the expanded data USING THE FROZEN COEFFICIENTS from spec_arima
+    # Refit the model using frozen coefficients
     current_model <- Arima(current_train_y,
                            model = arima_model,
                            xreg = current_train_x)
 
-    # Forecast the n_years-step window ahead using the correct test xreg slice
+    # Forecast ahead using the correct test data
     forecast_n <- forecast(current_model,
                            xreg = data$test_x[start_i:end_i, , drop = FALSE])
     predicted <- as.numeric(forecast_n$mean)

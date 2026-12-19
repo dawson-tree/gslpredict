@@ -21,7 +21,6 @@
 #'
 #' @export
 pclag_predict <- function(year) {
-  # Earliest year you can use is 1943? (1946 would be better)
 
   # Get a year's GSL change
   gsl_change_t1 <- get_gsl_change_cal(year-1)
@@ -44,6 +43,7 @@ pclag_predict <- function(year) {
   pc1_t42 <- pc1_calculate(sst_change_t42, prcp_t42)
   pc2_t18 <- pc2_calculate(sst_change_t18, prcp_t18)
 
+  # Calculate the predicted GSL change
   pclag_calculate(gsl_change_t1,
                   pc1_t8,
                   pc1_t17,
