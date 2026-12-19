@@ -3,7 +3,7 @@ Title: Predicts Great Salt Lake Elevation Levels
 Version: 0.0.0.9000
 Authors@R: 
     person("Tree", "Dawson", , "Dtree03@gmail.com", role = c("aut", "cre"))
-Description:
+Description: The 'gslpredict' package predicts GSL (Great Salt Lake) elevation change using various models including the PLag and PCLag models developed by Gillies et. al (2011) and a new ARMA model that incorporates lagged precipitation. Past GSL elevation data, GSL watershed precipitation data, and sea surface temperature data are all incorporated in one or more of these models.
 License: GPL (>= 3)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
@@ -22,5 +22,6 @@ Imports:
     dplyr,
     forecast,
     ncdf4,
+    R.utils,
     readnoaa,
     sf

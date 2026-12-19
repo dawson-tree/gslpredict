@@ -8,3 +8,7 @@ month_n_days <- function(month, year) {
   # Subtract the two dates to get the difference in days
   as.integer(next_month - first_day)
 }
+
+unused <- function() {
+  R.utils::gunzip
+}

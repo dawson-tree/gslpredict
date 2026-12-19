@@ -55,14 +55,14 @@ data_split <- function(df) {
 }
 
 
-
+#' @importFrom stats fitted
 predict_arima <- function(arima_model,
                           data) {
   validation_filter <- Arima(data$full_y,
                              model = arima_model,
                              xreg = data$full_x)
-  all_fitted <- fitted(validation_filter)
-  test_pred_y <- tail(all_fitted, length(data$test_y))
+  all_fitted <- stats::fitted(validation_filter)
+  test_pred_y <- utils::tail(all_fitted, length(data$test_y))
   test_pred_y
 }
 
@@ -73,10 +73,11 @@ rmse <- function(actual_y,
   rmse
 }
 
-
+#' @importFrom graphics lines legend
 plot_test <- function(arima_model,
                       data,
-                      title = "Actual vs Predicted GSL Elevation Change by Year") {
+                      title = paste0("Actual vs Predicted GSL Elevation Change",
+                                    " by Year")) {
   test_pred_y <- predict_arima(arima_model, data)
   test_rmse <- rmse(data$test_y,
                     test_pred_y)
@@ -85,8 +86,8 @@ plot_test <- function(arima_model,
        xlab = "Year",
        ylab = "GSL Elevation Change",
        main = title)
-  lines(data$test_years, test_pred_y, lty = 2)
-  legend("bottomleft",
+  graphics::lines(data$test_years, test_pred_y, lty = 2)
+  graphics::legend("bottomleft",
          legend = c("Actual", paste0("Predicted (RMSE: ",
                                      round(test_rmse, 3),
                                      ")")),
