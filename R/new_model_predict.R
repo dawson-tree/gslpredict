@@ -45,12 +45,12 @@ new_model_predict <- function(year) {
 
   prcp_t1_ids <- 1:(pred_prcp_n - 1)
 
-  best_model_updated <- forecast::Arima(gsl_change_target_updated[1:pred_gsl_n],
-                                        model = best_model,
+  new_model_updated <- forecast::Arima(gsl_change_target_updated[1:pred_gsl_n],
+                                        model = new_model,
                                         xreg = prcp_t1_updated[prcp_t1_ids,,
                                                                drop = FALSE])
 
-  pred_forecast <- forecast::forecast(best_model_updated, h = 1,
+  pred_forecast <- forecast::forecast(new_model_updated, h = 1,
                                       xreg = prcp_t1_updated[pred_prcp_n,,
                                                              drop = FALSE])
 
