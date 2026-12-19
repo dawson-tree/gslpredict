@@ -43,7 +43,7 @@ pclag_parameters <- function(t,
 }
 
 
-#' @export
+
 pclag_model <- function(gsl_change,
                         prcp,
                         sst_change) {

@@ -14,7 +14,7 @@
 #' @importFrom forecast Arima forecast
 #'
 #' @export
-best_model_predict <- function(year) {
+new_model_predict <- function(year) {
 
   # Load data
   prcp_t1_updated <- load_prcp_t1_updated()

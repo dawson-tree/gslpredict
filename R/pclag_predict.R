@@ -3,10 +3,10 @@
 #' Predict the change in mean elevation in the Great Salt Lake for a given
 #' calendar year from the previous year using the PCLag (principal component
 #' lag) model developed by Gillies et al. (2011). This model uses the previous
-#' year's GSL elevation change and principal components constructed using yearly
-#' mean GSL watershed precipitation and yearly mean sea surface temperature)
-#' with various lags to make its predictions. All data is dynamically pulled
-#' when the function is ran.
+#' year's GSL elevation change and principal components (constructed using
+#' yearly mean GSL watershed precipitation and yearly mean sea surface
+#' temperature) with various lags to make its predictions. All data is
+#' dynamically pulled when the function is ran.
 #'
 #' @param year Year to predict GSL elevation change for.
 #'
