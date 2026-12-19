@@ -1,3 +1,24 @@
+#' Predict the GSL elevation change in a given year using the PCLag model
+#'
+#' Predict the change in mean elevation in the Great Salt Lake for a given
+#' calendar year from the previous year using the PCLag (principal component
+#' lag) model developed by Gillies et al. (2011). This model uses the previous
+#' year's GSL elevation change and principal components constructed using yearly
+#' mean GSL watershed precipitation and yearly mean sea surface temperature)
+#' with various lags to make its predictions. All data is dynamically pulled
+#' when the function is ran.
+#'
+#' @param year Year to predict GSL elevation change for.
+#'
+#' @return Predicted elevation change in feet.
+#'
+#' @references
+#' Gillies, R. R., Chung, O.-Y., Wang, S.-Y., & Kokoszka, P. (2011).
+#' Incorporation of pacific SSTs in a time series model toward a longer-term
+#' forecast for the Great Salt Lake Elevation. *Journal of Hydrometeorology*,
+#' 12(3), 474–-480.
+#' \doi{10.1175/2010jhm1352.1}
+#'
 #' @export
 pclag_predict <- function(year) {
   # Earliest year you can use is 1943? (1946 would be better)

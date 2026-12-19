@@ -1,3 +1,16 @@
+#' Predict the GSL elevation change in a given year using the current
+#' best-performing model for one-year forecasts
+#'
+#' Predict the change in mean elevation in the Great Salt Lake for a given
+#' water year (Aug-July) from the previous year using an AR1 MA1 ARMA model that
+#' also incorporates yearly mean GSL watershed precipitation with a one-year
+#' lag. Data is only dynamically pulled if needed.
+#'
+#' @param year Water year (Aug-July) to predict GSL elevation change for,
+#' specified using the second calendar year in the water year.
+#'
+#' @return Predicted elevation change in feet.
+#'
 #' @importFrom forecast Arima forecast
 #'
 #' @export

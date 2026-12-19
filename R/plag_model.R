@@ -1,4 +1,4 @@
-#' @export
+
 plag_calculate <- function(gsl_change_t1,
                            prcp_t8,
                            prcp_t11,
@@ -11,7 +11,7 @@ plag_calculate <- function(gsl_change_t1,
   unname(gsl_change)
 }
 
-#' @export
+
 plag_parameters <- function(t,
                             gsl_change,
                             prcp) {
@@ -26,7 +26,6 @@ plag_parameters <- function(t,
 
 # Now a function to do it for the whole vector
 
-#' @export
 plag_model <- function(gsl_change,
                        prcp) {
   t_min <- min(length(gsl_change), length(prcp))

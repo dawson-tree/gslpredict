@@ -1,7 +1,5 @@
 # Gets the GSL change for one year
 #' @importFrom dataRetrieval read_waterdata_daily
-#'
-#' @export
 get_gsl_change_cal <- function(cal_year) {
   start_year <- as.character(cal_year-1)
   end_year <- as.character(cal_year)
@@ -25,8 +23,6 @@ get_gsl_change_cal <- function(cal_year) {
 # water_year is the second year in the second set of years
 
 #' @importFrom dataRetrieval read_waterdata_daily
-#'
-#' @export
 get_gsl_change_water <- function(water_year) {
 
   start_year <- as.character(water_year-2)

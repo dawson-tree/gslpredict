@@ -2,22 +2,28 @@
 % Please edit documentation in R/plag_predict.R
 \name{plag_predict}
 \alias{plag_predict}
-\title{Dynamic stuff}
+\title{Predict the GSL elevation change in a given year using the PLag model}
 \usage{
-plag_predict(year, strategy = "cal")
+plag_predict(year)
+}
+\arguments{
+\item{year}{Year to predict GSL elevation change for.}
+}
+\value{
+Predicted elevation change in feet.
 }
 \description{
-Dynamic stuff
+Predict the change in mean elevation in the Great Salt Lake for a given
+calendar year from the previous year using the PLag (precipitation lag) model
+developed by Gillies et al. (2011). This model uses the previous year's GSL
+elevation change and yearly mean GSL watershed precipitation with various
+lags to make its predictions. All data is dynamically pulled when the
+function is ran.
 }
-\section{Earliest year you can use is 1943? (1946 would be better)}{
-
+\references{
+Gillies, R. R., Chung, O.-Y., Wang, S.-Y., & Kokoszka, P. (2011).
+Incorporation of pacific SSTs in a time series model toward a longer-term
+forecast for the Great Salt Lake Elevation. \emph{Journal of Hydrometeorology},
+12(3), 474–-480.
+\doi{10.1175/2010jhm1352.1}
 }
-
-\section{Get a year's GSL change}{
-gsl_change_t1 <- get_gsl_change(year-1)
-}
-
-\section{Get a year's prcp}{
-
-}
-
