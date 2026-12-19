@@ -1,10 +1,12 @@
 
 update_prcp_t1_updated <- function(prcp_t1_updated, year, yrs_needed) {
   # Update data
-  for (i in seq_len(yrs_needed)) {
+  for (i in rev(seq_len(yrs_needed))) {
     new_prcp <- get_prcp_water(year - i)
-    names(new_prcp) <- paste0(year - i - 2, "/", year - i - 1)
-    prcp_t1_updated <- rbind(prcp_t1_updated, new_prcp)
+    prcp_t1_updated <- rbind(prcp_t1_updated,
+                             new_prcp)
+    rownames(prcp_t1_updated)[length(prcp_t1_updated)] <- paste0(
+      year - i - 1, "/", year - i)
   }
 
   # Get the local package directory
@@ -46,11 +48,14 @@ update_gsl_change_target_updated <- function(gsl_change_target_updated,
                                              year, yrs_needed) {
   # Update data
 
-  for (i in seq_len(gsl_yrs_needed)) {
+  for (i in rev(seq_len(yrs_needed))) {
     new_gsl_change <- get_gsl_change_water(year - i)
-    names(new_gsl_change) <- paste0(year - i - 2, "/", year - i - 1)
     gsl_change_target_updated <- c(gsl_change_target_updated,
                                    new_gsl_change)
+    names(gsl_change_target_updated)[
+      length(gsl_change_target_updated)
+      ] <- paste0(year - i - 2, "/", year - i - 1, "-",
+                  year - i - 1, "/", year - i)
   }
 
   # Get the local package directory
