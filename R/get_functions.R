@@ -145,8 +145,6 @@ get_sst_cal <- function(cal_year, max_retries = 5, wait_time = 2) {
 
 
 
-
-#' @export
 get_prcp_cal <- function(cal_year) {
 
   year_record <- get_prcp_year_record(cal_year)
@@ -156,7 +154,7 @@ get_prcp_cal <- function(cal_year) {
 }
 
 
-#' @export
+
 get_prcp_water <- function(water_year) {
 
   year1 <- water_year - 1

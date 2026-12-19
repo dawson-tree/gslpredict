@@ -65,8 +65,6 @@ process_sst <- function(sst) {
 
 #' @importFrom sf st_as_sf st_join st_intersects
 #' @importFrom dplyr group_by summarize n
-#'
-#' @export
 process_prcp_cal <- function(year_record, stations) {
 
   year_prcp <- year_record[year_record$V3 == "PRCP",]
@@ -133,8 +131,6 @@ process_prcp_cal <- function(year_record, stations) {
 
 #' @importFrom sf st_as_sf st_join st_intersects
 #' @importFrom dplyr group_by summarize n
-#'
-#' @export
 process_prcp_water <- function(year1_record, year2_record, stations) {
 
   year1_prcp <- year1_record[year1_record$V3 == "PRCP",]

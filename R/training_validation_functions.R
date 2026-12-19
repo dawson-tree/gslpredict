@@ -1,5 +1,4 @@
 
-#' @export
 lagged_data <- function(var,
                         lag,
                         start = "1942-1943") {
@@ -30,7 +29,6 @@ lagged_data <- function(var,
 
 
 
-#' @export
 data_split <- function(df) {
   n_col <- ncol(df)
   train <- df[1:65,]
@@ -58,7 +56,6 @@ data_split <- function(df) {
 
 
 
-#' @export
 predict_arima <- function(arima_model,
                           data) {
   validation_filter <- Arima(data$full_y,
@@ -70,7 +67,6 @@ predict_arima <- function(arima_model,
 }
 
 
-#' @export
 rmse <- function(actual_y,
                  pred_y) {
   rmse <- sqrt(mean((actual_y - pred_y)^2))
@@ -78,7 +74,6 @@ rmse <- function(actual_y,
 }
 
 
-#' @export
 plot_test <- function(arima_model,
                       data,
                       title = "Actual vs Predicted GSL Elevation Change by Year") {
@@ -101,7 +96,6 @@ plot_test <- function(arima_model,
 
 
 
-#' @export
 forecast_arima <- function(arima_model,
                            data,
                            n_years = 8) {
@@ -138,7 +132,6 @@ forecast_arima <- function(arima_model,
 
 
 
-#' @export
 forecast_rmse <- function(forecast_df) {
   lapply(forecast_df, function(df) {
     sqrt(mean(df$error^2))
